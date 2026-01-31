@@ -1,6 +1,8 @@
+'use client'
+
 import { useState } from 'react';
-import api from '../lib/axios';
-import { useRouter } from 'next/router';
+import api from '../../lib/axios';
+import { useRouter } from 'next/navigation';
 
 export default function Login() {
   const router = useRouter();

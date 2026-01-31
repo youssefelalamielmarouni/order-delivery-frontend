@@ -1,3 +1,5 @@
+'use client'
+
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import api from '../lib/axios'
@@ -6,14 +8,14 @@ export default function ClientPanel() {
   const queryClient = useQueryClient()
   const [cart, setCart] = useState([])
 
-  const { data: products = [] } = useQuery(['products'], async ()=>{
+  const { data: products = [], error: productsError } = useQuery(['products'], async ()=>{
     const res = await api.get('/products', {
       headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
     })
     return res.data
   })
 
-  const { data: orders = [] } = useQuery(['orders'], async ()=>{
+  const { data: orders = [], error: ordersError } = useQuery(['orders'], async ()=>{
     const res = await api.get('/orders', {
       headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
     })
@@ -28,6 +30,9 @@ export default function ClientPanel() {
     },
     { onSuccess: ()=> queryClient.invalidateQueries(['orders']) }
   )
+
+  if(productsError) return <p>Error loading products: {productsError.message}</p>
+  if(ordersError) return <p>Error loading orders: {ordersError.message}</p>
 
   return (
     <div className="mt-6">

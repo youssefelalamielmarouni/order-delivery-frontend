@@ -1,3 +1,5 @@
+'use client'
+
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import api from '../lib/axios'
 
@@ -6,17 +8,19 @@ export default function DeliveryPanel() {
   const token = localStorage.getItem('token')
   const userId = JSON.parse(atob(token.split('.')[1])).sub
 
-  const { data: orders = [] } = useQuery(['orders'], async ()=>{
+  const { data: orders = [], error } = useQuery(['orders'], async ()=>{
     const res = await api.get('/orders', { headers:{ Authorization:`Bearer ${token}` }})
     return res.data.filter(o => o.delivery_id === userId)
   })
 
   const updateOrder = useMutation(
     async (id) => {
-      await api.put(`/orders/${id}`, { status:'delivered' }, { headers:{ Authorization:`Bearer ${token}` }})
+      await api.patch(`/orders/${id}/status`, { status:'delivered' }, { headers:{ Authorization:`Bearer ${token}` }})
     },
     { onSuccess: ()=> queryClient.invalidateQueries(['orders']) }
   )
+
+  if(error) return <p>Error loading orders: {error.message}</p>
 
   return (
     <div className="mt-6">

@@ -6,7 +6,7 @@ export default function AdminPanel() {
   const queryClient = useQueryClient()
   const [newProduct, setNewProduct] = useState({name:'',price:''})
 
-  const { data: products = [], isLoading } = useQuery(['products'], async () => {
+  const { data: products = [], isLoading, error } = useQuery(['products'], async () => {
     const res = await api.get('/products', {
       headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
     })
@@ -39,6 +39,7 @@ export default function AdminPanel() {
   )
 
   if(isLoading) return <p>Loading...</p>
+  if(error) return <p>Error loading products: {error.message}</p>
 
   return (
     <div className="mt-6">

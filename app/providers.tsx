@@ -1,14 +1,13 @@
-import '../styles/globals.css'
+'use client'
+
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
 const queryClient = new QueryClient()
 
-function MyApp({ Component, pageProps }) {
+export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <QueryClientProvider client={queryClient}>
-      <Component {...pageProps} />
+      {children}
     </QueryClientProvider>
   )
 }
-
-export default MyApp
